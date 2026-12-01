@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MODEL CITIZEN</title>
+  <link rel="preload" as="image" href="assets/ui/generator.webp?v=11">
+  <link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+  <main class="stage">
+    <!--
+      Everything inside .console is placed from assets/ui/layout.js
+      (generated from generator/assets/*.png by tools/build_ui.py).
+      Layer order: character screen -> generator body (glass + frame) -> overlay screens -> text -> buttons.
+    -->
+    <div class="console" id="console">
+      <!-- Character screen sits BEHIND the generator so the glass reflections in the artwork show on top. -->
+      <div class="screen crt" id="screen" data-box="screen">
+        <svg id="canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="crt-fx" aria-hidden="true"></div>
+      </div>
+
+      <img class="skin generator" src="assets/ui/generator.webp?v=11" alt="" draggable="false">
+      <!-- Top screen: name. Text is set in parts.js (window.BRAND).
+           Sits between generator.webp and screens.webp, so the metal frame from screens.webp is on top of it. -->
+      <div class="marquee crt" id="marquee" data-box="marquee">
+        <span class="brand" id="brand" data-text="MODEL CITIZEN">MODEL CITIZEN</span>
+        <div class="crt-fx" aria-hidden="true"></div>
+      </div>
+      <img class="skin" src="assets/ui/screens.webp" alt="" draggable="false">
+
+      <!-- Letterbox bars: the generator's wires run into them instead of ending at the image edge -->
+      <div class="bar bar-top" aria-hidden="true"></div>
+      <div class="bar bar-bottom" aria-hidden="true"></div>
+
+      <!-- Left screen: current asset category -->
+      <div class="lcd" id="cat-lcd" data-box="lcd" aria-live="polite">
+        <span id="cat-name">BODY</span><small id="cat-idx"></small>
+      </div>
+
+      <!-- Buttons: each gets its default + pressed image from assets/ui/<name>[_pressed].webp -->
+      <button class="btn" data-ui="nav_left"     aria-label="Previous category (Q)"></button>
+      <button class="btn" data-ui="nav_right"    aria-label="Next category (E)"></button>
+      <button class="btn" data-ui="minus"        aria-label="Smaller (-)"></button>
+      <button class="btn" data-ui="plus"         aria-label="Bigger (+)"></button>
+      <button class="btn" data-ui="export"       aria-label="Export as QR code (Enter)"></button>
+      <button class="btn" data-ui="rotate_left"  aria-label="Previous style / move"></button>
+      <button class="btn" data-ui="rotate_right" aria-label="Next style / move"></button>
+      <button class="btn" data-ui="x"            aria-label="Move mode: horizontal (X)" aria-pressed="false"></button>
+      <button class="btn" data-ui="y"            aria-label="Move mode: vertical (Y)" aria-pressed="false"></button>
+
+      <!-- QR export: on top of everything, centred over the screen, so it stays clean and scannable -->
+      <div class="export" id="export" data-box="screen" hidden>
+        <canvas id="qr"></canvas>
+        <div class="export-actions">
+          <button class="chip" id="svg-download">Save SVG</button>
+          <a class="chip" id="qr-download" download="character-qr.png">QR as PNG</a>
+          <button class="chip" id="qr-close">Close</button>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Q/E category * ←/→ style * X/Y move mode * ↑/↓ move * −/+ size * Enter export * S save SVG * R remodel</p>
+  </main>
+
+  <script src="vendor/qrcode.min.js"></script>
+  <script src="assets/ui/layout.js?v=11"></script>
+  <script src="assets/parts/manifest.js?v=11"></script>
+  <script src="assets/parts/sources.js?v=11"></script>
+  <script src="parts.js?v=11"></script>
+  <script src="app.js?v=11"></script>
+</body>
+</html>
