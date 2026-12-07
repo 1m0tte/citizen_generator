@@ -42,6 +42,14 @@ window.CATEGORIES = [
   { id: "mouth", label: "MOUTH", z: 4,
     anchor: { ref: "head", at: [0.5, 0.78], pin: [0.5, 0.5] } },
 
+  { id: "hair", label: "HAIR", z: 6, optional: true, start: 2,
+    anchor: { ref: "head", at: [0.5, 0.27], pin: [0.5, 1] },
+    fit: {
+      "Hair_Long.svg": { at: [0.5, -0.06], pin: [0.5, 0] },
+      "Hair_Pony.svg": { at: [0.5, 0.14], pin: [0.5, 0.5] },
+      "Hair_Punk.svg": { at: [0.5, 0.22], pin: [0.5, 1] },
+    } },
+
   { id: "deco_head", label: "EXTRA", z: 5, optional: true,
     anchor: { ref: "head", at: [0.5, 0.5], pin: [0.5, 0.5] },
     fit: {
@@ -59,14 +67,6 @@ window.CATEGORIES = [
       "DecoHead_Lemon.svg":     { at: [0.7, 0.46] },
       "DecoHead_Mask.svg":      { at: [0.5, 0.8] },
       "DecoHead_Meow.svg":      { at: [0.5, 0.66] },
-    } },
-
-  { id: "hair", label: "HAIR", z: 6, optional: true, start: 2,
-    anchor: { ref: "head", at: [0.5, 0.27], pin: [0.5, 1] },
-    fit: {
-      "Hair_Long.svg": { at: [0.5, -0.06], pin: [0.5, 0] },
-      "Hair_Pony.svg": { at: [0.5, 0.14], pin: [0.5, 0.5] },
-      "Hair_Punk.svg": { at: [0.5, 0.22], pin: [0.5, 1] },
     } },
 
   { id: "hat", label: "HAT", z: 7, optional: true,

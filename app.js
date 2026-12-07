@@ -117,8 +117,6 @@
       b.classList.toggle("latched", state.mode === m);
       b.setAttribute("aria-pressed", state.mode === m);
     }
-
-    history.replaceState(null, "", "#c=" + encode());
   }
 
   // ---------- Actions ----------
@@ -203,71 +201,11 @@
       ArrowUp: "up", ArrowDown: "down",
       "-": "smaller", "+": "bigger", "=": "bigger",
     };
-    if (e.key === "Enter") { e.preventDefault(); toggleExport(); return; }
-    if (e.key === "Escape") { hideExport(); return; }
     if (e.key === "s" || e.key === "S") { e.preventDefault(); saveSVG(); return; }
     if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey) { e.preventDefault(); run("reset"); return; }
     const a = map[e.key];
     if (a) { e.preventDefault(); run(a); }
   });
-
-  // ---------- Share code (URL hash) ----------
-  // Format: "2~v.x.y.s_v.x.y.s_..." in CATEGORIES order. Short enough for a small QR.
-  function encode() {
-    return "2~" + CATS.map((c) => {
-      const p = state.parts[c.id];
-      return [p.v, p.x, p.y, p.s].join(".");
-    }).join("_");
-  }
-
-  function decode(str) {
-    const [ver, body] = str.split("~");
-    if (ver !== "2" || !body) return;
-    body.split("_").forEach((chunk, i) => {
-      const c = CATS[i];
-      if (!c) return;
-      const [v, x, y, s] = chunk.split(".").map(Number);
-      if ([v, x, y, s].some(Number.isNaN)) return;
-      state.parts[c.id] = {
-        v: clamp(Math.trunc(v), minVariant(c), c.files.length - 1),
-        x: clamp(x, MOVE_MIN, MOVE_MAX),
-        y: clamp(y, MOVE_MIN, MOVE_MAX),
-        s: clamp(s, SCALE_MIN, SCALE_MAX),
-      };
-    });
-  }
-
-  // ---------- QR export ----------
-  const exportBox = $("export");
-
-  function shareURL() {
-    return location.href.split("#")[0] + "#c=" + encode();
-  }
-
-  function showExport() {
-    const qr = qrcode(0, "M");
-    qr.addData(shareURL());
-    qr.make();
-
-    const n = qr.getModuleCount();
-    const quiet = 4, px = 8;
-    const size = (n + quiet * 2) * px;
-    const cv = $("qr");
-    cv.width = cv.height = size;
-    const ctx = cv.getContext("2d");
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = "#000";
-    for (let r = 0; r < n; r++)
-      for (let c = 0; c < n; c++)
-        if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
-
-    $("qr-download").href = cv.toDataURL("image/png");
-    exportBox.hidden = false;
-  }
-
-  function hideExport() { exportBox.hidden = true; }
-  function toggleExport() { exportBox.hidden ? showExport() : hideExport(); }
 
   // ---------- SVG export ----------
   // Merges the placed parts into one standalone, editable SVG (no CRT effects).
@@ -321,7 +259,6 @@
     root.setAttribute("viewBox", vb.join(" "));
     root.setAttribute("width", Math.round(vb[2] / 2));
     root.setAttribute("height", Math.round(vb[3] / 2));
-    root.insertBefore(doc.createComment(` Character code: ${encode()} `), root.firstChild);
 
     const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(doc);
     const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
@@ -335,11 +272,7 @@
   }
 
   actions.saveSVG = saveSVG;
-  $("svg-download").addEventListener("click", saveSVG);
-
-  actions.export = toggleExport;
-  bind("btn-export", "export");
-  $("qr-close").addEventListener("click", hideExport);
+  bind("btn-export", "saveSVG");
 
   // ---------- Marquee ----------
   // Hovering shows BRAND_HOVER ("REMODEL CITIZEN"); clicking resets the character.
@@ -359,7 +292,6 @@
     state.sel = 0;
     state.mode = "style";
     state.parts = Object.fromEntries(CATS.map((c) => [c.id, defaultPart(c)]));
-    hideExport();
     // replay the CRT power-on on the character screen, like a reboot
     screenEl.style.animation = "none";
     void screenEl.offsetWidth;
@@ -379,7 +311,5 @@
   });
 
   // ---------- Boot ----------
-  const m = location.hash.match(/c=([^&]+)/);
-  if (m) decode(decodeURIComponent(m[1]));
   render();
 })();
